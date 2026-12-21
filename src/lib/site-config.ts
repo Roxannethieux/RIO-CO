@@ -33,10 +33,10 @@ export const siteConfig = {
   },
   legal: {
     status: "Société par actions simplifiée à associé unique (SASU)",
-    siret: "132 635 269 [+ NIC établissement à compléter — voir infogreffe.fr ou annuaire-entreprises.fr]",
+    siret: "132 635 269 00013",
     rcs: "Saint-Brieuc",
     capital: "300 €",
-    apeCode: "[CODE APE À COMPLÉTER — non fourni par le Kbis, voir avis de situation SIRENE]",
+    apeCode: "43.22A (Travaux de plomberie et installation d'équipements thermiques et de climatisation)",
     insurance: {
       name: "[ASSUREUR DÉCENNALE À COMPLÉTER]",
       policyNumber: "[N° POLICE À COMPLÉTER]",
