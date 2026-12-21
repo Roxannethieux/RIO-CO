@@ -15,7 +15,7 @@ export const bookingConfig = {
 
 export const siteConfig = {
   name: "RIO & CO.",
-  legalName: "[RAISON SOCIALE À COMPLÉTER]",
+  legalName: "Rio & Co.",
   tagline: "Rénovation tout corps d'état & plomberie",
   founder: "Maxime Rio",
   founderRole: "Fondateur & artisan",
@@ -24,19 +24,19 @@ export const siteConfig = {
   phoneHref: "tel:+33620437916",
   email: "contact@rio-co.fr",
   address: {
-    street: "[ADRESSE À COMPLÉTER]",
-    zone: "[ZONE D'INTERVENTION À COMPLÉTER — ex. Île-de-France]",
+    street: "25 Rue Louis Jouvet, 22000 Saint-Brieuc",
+    zone: "[ZONE D'INTERVENTION À COMPLÉTER — ex. Saint-Brieuc et son agglomération]",
   },
   social: {
     instagram: "",
     facebook: "",
   },
   legal: {
-    status: "[FORME JURIDIQUE — ex. Entrepreneur Individuel / SASU]",
-    siret: "[N° SIRET À COMPLÉTER]",
-    rcs: "[VILLE RCS À COMPLÉTER]",
-    capital: "[CAPITAL SOCIAL — si société]",
-    apeCode: "[CODE APE À COMPLÉTER]",
+    status: "Société par actions simplifiée à associé unique (SASU)",
+    siret: "132 635 269 [+ NIC établissement à compléter — voir infogreffe.fr ou annuaire-entreprises.fr]",
+    rcs: "Saint-Brieuc",
+    capital: "300 €",
+    apeCode: "[CODE APE À COMPLÉTER — non fourni par le Kbis, voir avis de situation SIRENE]",
     insurance: {
       name: "[ASSUREUR DÉCENNALE À COMPLÉTER]",
       policyNumber: "[N° POLICE À COMPLÉTER]",
