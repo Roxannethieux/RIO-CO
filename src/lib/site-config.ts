@@ -19,10 +19,10 @@ export const siteConfig = {
   tagline: "Rénovation tout corps d'état & plomberie",
   founder: "Maxime Rio",
   founderRole: "Fondateur & artisan",
-  baseUrl: "https://rio-co.vercel.app",
+  baseUrl: "https://rio-and-co.fr",
   phone: "06 20 43 79 16",
   phoneHref: "tel:+33620437916",
-  email: "contact@rio-co.fr",
+  email: "contact@rio-and-co.fr",
   address: {
     street: "25 Rue Louis Jouvet, 22000 Saint-Brieuc",
     zone: "[ZONE D'INTERVENTION À COMPLÉTER — ex. Saint-Brieuc et son agglomération]",
