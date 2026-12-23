@@ -20,6 +20,7 @@ export async function sendContactEmail(data: {
   phone: string;
   message: string;
   projectType: string;
+  attachments?: { filename: string; content: Buffer }[];
 }) {
   const apiKey = process.env.RESEND_API_KEY;
   if (!apiKey) {
@@ -43,6 +44,7 @@ export async function sendContactEmail(data: {
       "Message :",
       data.message,
     ].join("\n"),
+    attachments: data.attachments,
   });
 }
 

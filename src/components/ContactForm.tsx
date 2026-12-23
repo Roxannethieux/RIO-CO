@@ -7,23 +7,43 @@ import Reveal from "./Reveal";
 
 type Status = "idle" | "loading" | "success" | "error";
 
+const MAX_FILES = 5;
+const MAX_TOTAL_SIZE = 4 * 1024 * 1024; // 4 Mo
+
 export default function ContactForm() {
   const [status, setStatus] = useState<Status>("idle");
   const [errorMessage, setErrorMessage] = useState("");
+  const [fileWarning, setFileWarning] = useState("");
+
+  function handleFilesChange(e: React.ChangeEvent<HTMLInputElement>) {
+    const files = Array.from(e.target.files || []);
+    if (files.length > MAX_FILES) {
+      setFileWarning(`${MAX_FILES} fichiers maximum.`);
+      return;
+    }
+    const totalSize = files.reduce((sum, file) => sum + file.size, 0);
+    if (totalSize > MAX_TOTAL_SIZE) {
+      setFileWarning("Les fichiers dépassent 4 Mo au total, merci d'en retirer.");
+      return;
+    }
+    setFileWarning("");
+  }
 
   async function handleSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
+
+    if (fileWarning) return;
+
     setStatus("loading");
     setErrorMessage("");
 
     const form = e.currentTarget;
-    const data = Object.fromEntries(new FormData(form).entries());
+    const formData = new FormData(form);
 
     try {
       const res = await fetch("/api/contact", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(data),
+        body: formData,
       });
       const body = await res.json();
       if (!res.ok) throw new Error(body.error || "Une erreur est survenue.");
@@ -112,6 +132,25 @@ export default function ContactForm() {
                 rows={4}
                 className="w-full rounded-sm border border-navy/15 bg-ivory px-4 py-3 text-sm text-ink outline-none focus:border-gold"
               />
+            </div>
+
+            <div>
+              <label className="mb-1.5 block text-sm font-medium text-navy" htmlFor="attachments">
+                Photos ou document (facultatif)
+              </label>
+              <input
+                id="attachments"
+                name="attachments"
+                type="file"
+                multiple
+                accept="image/jpeg,image/png,image/webp,image/heic,application/pdf"
+                onChange={handleFilesChange}
+                className="block w-full text-sm text-navy-mist file:mr-4 file:rounded-sm file:border-0 file:bg-navy file:px-4 file:py-2 file:text-xs file:font-semibold file:uppercase file:tracking-[0.1em] file:text-ivory hover:file:bg-navy-light"
+              />
+              <p className="mt-1.5 text-xs text-navy-mist/80">
+                Images ou PDF, 5 fichiers / 4 Mo maximum au total.
+              </p>
+              {fileWarning && <p className="mt-1.5 text-xs font-medium text-red-700">{fileWarning}</p>}
             </div>
 
             <label className="flex items-start gap-3 text-xs leading-relaxed text-navy-mist">
