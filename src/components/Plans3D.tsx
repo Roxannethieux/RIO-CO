@@ -1,11 +1,18 @@
 "use client";
 
-import { useCallback, useRef, useState } from "react";
+import { useRef, useState } from "react";
+import {
+  motion,
+  useMotionValueEvent,
+  useScroll,
+  useTransform,
+  type MotionValue,
+} from "framer-motion";
 import { Container, Eyebrow, GoldButton } from "./ui";
 import Reveal from "./Reveal";
 
 const FRAME_COUNT = 24;
-const PX_PER_FRAME = 10;
+const ROTATE_SPAN = 18; // 3/4 turn (18 of 24 frames)
 
 const frameSrc = (i: number) =>
   `/plans-3d/rotate/frame-${String(i).padStart(2, "0")}.webp`;
@@ -16,58 +23,64 @@ const HOTSPOTS = [
   { id: "salle-eau", label: "Salle d'eau", surface: "9,66 m²", x: 64, y: 37 },
 ];
 
+function RotateFrame({
+  index,
+  frame,
+  src,
+  alt,
+}: {
+  index: number;
+  frame: MotionValue<number>;
+  src: string;
+  alt: string;
+}) {
+  const opacity = useTransform(frame, (v) => (Math.round(v) === index ? 1 : 0));
+  return (
+    <motion.img
+      src={src}
+      alt={alt}
+      draggable={false}
+      className="pointer-events-none absolute inset-0 h-full w-full object-contain"
+      style={{ opacity }}
+    />
+  );
+}
+
 export default function Plans3D() {
-  const [frame, setFrame] = useState(0);
+  const sectionRef = useRef<HTMLElement>(null);
   const [activeHotspot, setActiveHotspot] = useState<string | null>(null);
-  const dragState = useRef<{ startX: number; startFrame: number; moved: number } | null>(null);
+  const [revealed, setRevealed] = useState(false);
 
-  const onPointerDown = useCallback((e: React.PointerEvent<HTMLDivElement>) => {
-    (e.target as Element).setPointerCapture?.(e.pointerId);
-    dragState.current = { startX: e.clientX, startFrame: frame, moved: 0 };
-  }, [frame]);
+  const { scrollYProgress } = useScroll({
+    target: sectionRef,
+    offset: ["start end", "start 0.3"],
+  });
 
-  const onPointerMove = useCallback((e: React.PointerEvent<HTMLDivElement>) => {
-    const drag = dragState.current;
-    if (!drag) return;
-    const deltaX = e.clientX - drag.startX;
-    drag.moved = Math.max(drag.moved, Math.abs(deltaX));
-    const deltaFrames = Math.round(deltaX / PX_PER_FRAME);
-    const next = ((drag.startFrame + deltaFrames) % FRAME_COUNT + FRAME_COUNT) % FRAME_COUNT;
-    setFrame(next);
-  }, []);
+  const modelOpacity = useTransform(scrollYProgress, [0, 1], [0, 1]);
+  const frame = useTransform(scrollYProgress, [0, 1], [ROTATE_SPAN, 0]);
+  const scale = useTransform(scrollYProgress, [0, 1], [0.88, 1]);
+  const y = useTransform(scrollYProgress, [0, 1], [48, 0]);
 
-  const onPointerUp = useCallback(() => {
-    const drag = dragState.current;
-    dragState.current = null;
-    if (drag && drag.moved > 6) {
-      setActiveHotspot(null);
-    }
-  }, []);
-
-  const atHome = frame === 0;
+  useMotionValueEvent(scrollYProgress, "change", (v) => {
+    setRevealed(v > 0.92);
+  });
 
   return (
-    <section className="relative overflow-hidden bg-navy py-20 sm:py-28">
+    <section ref={sectionRef} className="relative overflow-hidden bg-navy py-20 sm:py-28">
       <Container>
         <div className="grid gap-12 lg:grid-cols-12 lg:items-center">
-          <div
-            className="relative select-none lg:col-start-6 lg:col-span-7 lg:row-start-1"
-            style={{ touchAction: "pan-y" }}
-            onPointerDown={onPointerDown}
-            onPointerMove={onPointerMove}
-            onPointerUp={onPointerUp}
-            onPointerLeave={onPointerUp}
-          >
-            <Reveal className="relative aspect-[1400/675] cursor-grab active:cursor-grabbing">
+          <div className="relative select-none lg:col-start-4 lg:col-span-9 lg:row-start-1">
+            <motion.div
+              className="relative aspect-[2000/965]"
+              style={{ opacity: modelOpacity, scale, y }}
+            >
               {Array.from({ length: FRAME_COUNT }).map((_, i) => (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img
+                <RotateFrame
                   key={i}
+                  index={i}
+                  frame={frame}
                   src={frameSrc(i)}
-                  alt={i === 0 ? "Modélisation 3D du projet RIO & CO. — faites glisser pour pivoter" : ""}
-                  draggable={false}
-                  className="pointer-events-none absolute inset-0 h-full w-full object-contain"
-                  style={{ opacity: frame === i ? 1 : 0 }}
+                  alt={i === 0 ? "Modélisation 3D du projet RIO & CO." : ""}
                 />
               ))}
 
@@ -84,8 +97,8 @@ export default function Plans3D() {
                   style={{
                     left: `${h.x}%`,
                     top: `${h.y}%`,
-                    opacity: atHome ? 1 : 0,
-                    pointerEvents: atHome ? "auto" : "none",
+                    opacity: revealed ? 1 : 0,
+                    pointerEvents: revealed ? "auto" : "none",
                   }}
                 >
                   <span className="block h-3 w-3 rounded-full border-2 border-gold bg-navy-deep/80 shadow-[0_0_0_4px_rgba(197,160,89,0.25)]" />
@@ -97,14 +110,10 @@ export default function Plans3D() {
                   )}
                 </button>
               ))}
-            </Reveal>
-
-            <p className="mt-3 text-center text-xs uppercase tracking-[0.14em] text-ivory/40">
-              Glissez pour faire pivoter — cliquez sur un repère pour voir la pièce
-            </p>
+            </motion.div>
           </div>
 
-          <Reveal className="relative z-10 lg:col-start-1 lg:col-span-6 lg:row-start-1">
+          <Reveal className="relative z-10 lg:col-start-1 lg:col-span-5 lg:row-start-1">
             <Eyebrow tone="gold">Conception sur-mesure</Eyebrow>
             <h2 className="mt-4 font-serif text-3xl font-semibold text-ivory sm:text-4xl">
               Vos plans et modèles 3D, construits avec vous
