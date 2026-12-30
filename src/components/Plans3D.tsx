@@ -1,33 +1,110 @@
 "use client";
 
-import { useRef } from "react";
-import Image from "next/image";
-import { motion, useScroll, useTransform } from "framer-motion";
+import { useCallback, useRef, useState } from "react";
 import { Container, Eyebrow, GoldButton } from "./ui";
 import Reveal from "./Reveal";
 
-export default function Plans3D() {
-  const sectionRef = useRef<HTMLDivElement>(null);
-  const { scrollYProgress } = useScroll({
-    target: sectionRef,
-    offset: ["start 0.9", "end 0.3"],
-  });
+const FRAME_COUNT = 24;
+const PX_PER_FRAME = 10;
 
-  // Le rendu "arrive" à l'écran : légère bascule 3D, profondeur et crossfade
-  // jour → soir piloté entièrement par la position de scroll.
-  const scale = useTransform(scrollYProgress, [0, 0.5, 1], [0.9, 1.01, 1.04]);
-  const rotate = useTransform(scrollYProgress, [0, 1], [4, -1.5]);
-  const y = useTransform(scrollYProgress, [0, 1], [48, -24]);
-  const dayOpacity = useTransform(scrollYProgress, [0, 0.4, 0.6], [1, 1, 0]);
-  const duskOpacity = useTransform(scrollYProgress, [0.4, 0.6, 1], [0, 1, 1]);
-  const dayLabel = useTransform(scrollYProgress, [0, 0.35, 0.5], [1, 1, 0]);
-  const duskLabel = useTransform(scrollYProgress, [0.5, 0.65, 1], [0, 1, 1]);
+const frameSrc = (i: number) =>
+  `/plans-3d/rotate/frame-${String(i).padStart(2, "0")}.webp`;
+
+const HOTSPOTS = [
+  { id: "sejour", label: "Séjour-cuisine", surface: "36,16 m²", x: 45, y: 44 },
+  { id: "entree", label: "Entrée", surface: "7,27 m²", x: 55, y: 45 },
+  { id: "salle-eau", label: "Salle d'eau", surface: "9,66 m²", x: 64, y: 37 },
+];
+
+export default function Plans3D() {
+  const [frame, setFrame] = useState(0);
+  const [activeHotspot, setActiveHotspot] = useState<string | null>(null);
+  const dragState = useRef<{ startX: number; startFrame: number; moved: number } | null>(null);
+
+  const onPointerDown = useCallback((e: React.PointerEvent<HTMLDivElement>) => {
+    (e.target as Element).setPointerCapture?.(e.pointerId);
+    dragState.current = { startX: e.clientX, startFrame: frame, moved: 0 };
+  }, [frame]);
+
+  const onPointerMove = useCallback((e: React.PointerEvent<HTMLDivElement>) => {
+    const drag = dragState.current;
+    if (!drag) return;
+    const deltaX = e.clientX - drag.startX;
+    drag.moved = Math.max(drag.moved, Math.abs(deltaX));
+    const deltaFrames = Math.round(deltaX / PX_PER_FRAME);
+    const next = ((drag.startFrame + deltaFrames) % FRAME_COUNT + FRAME_COUNT) % FRAME_COUNT;
+    setFrame(next);
+  }, []);
+
+  const onPointerUp = useCallback(() => {
+    const drag = dragState.current;
+    dragState.current = null;
+    if (drag && drag.moved > 6) {
+      setActiveHotspot(null);
+    }
+  }, []);
+
+  const atHome = frame === 0;
 
   return (
-    <section ref={sectionRef} className="bg-navy py-20 sm:py-28">
+    <section className="relative overflow-hidden bg-navy py-20 sm:py-28">
       <Container>
-        <div className="grid items-center gap-12 lg:grid-cols-[0.85fr_1.15fr]">
-          <Reveal>
+        <div className="grid gap-12 lg:grid-cols-12 lg:items-center">
+          <div
+            className="relative select-none lg:col-start-6 lg:col-span-7 lg:row-start-1"
+            style={{ touchAction: "pan-y" }}
+            onPointerDown={onPointerDown}
+            onPointerMove={onPointerMove}
+            onPointerUp={onPointerUp}
+            onPointerLeave={onPointerUp}
+          >
+            <Reveal className="relative aspect-[1400/675] cursor-grab active:cursor-grabbing">
+              {Array.from({ length: FRAME_COUNT }).map((_, i) => (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img
+                  key={i}
+                  src={frameSrc(i)}
+                  alt={i === 0 ? "Modélisation 3D du projet RIO & CO. — faites glisser pour pivoter" : ""}
+                  draggable={false}
+                  className="pointer-events-none absolute inset-0 h-full w-full object-contain"
+                  style={{ opacity: frame === i ? 1 : 0 }}
+                />
+              ))}
+
+              {HOTSPOTS.map((h) => (
+                <button
+                  key={h.id}
+                  type="button"
+                  aria-label={`${h.label}, ${h.surface}`}
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    setActiveHotspot((cur) => (cur === h.id ? null : h.id));
+                  }}
+                  className="absolute -translate-x-1/2 -translate-y-1/2 transition-opacity duration-300"
+                  style={{
+                    left: `${h.x}%`,
+                    top: `${h.y}%`,
+                    opacity: atHome ? 1 : 0,
+                    pointerEvents: atHome ? "auto" : "none",
+                  }}
+                >
+                  <span className="block h-3 w-3 rounded-full border-2 border-gold bg-navy-deep/80 shadow-[0_0_0_4px_rgba(197,160,89,0.25)]" />
+                  {activeHotspot === h.id && (
+                    <span className="absolute left-1/2 top-full z-10 mt-2 -translate-x-1/2 whitespace-nowrap rounded-sm border border-gold/40 bg-navy-deep px-3 py-1.5 text-xs text-ivory shadow-xl">
+                      <span className="font-semibold">{h.label}</span>
+                      <span className="text-ivory/60"> — {h.surface}</span>
+                    </span>
+                  )}
+                </button>
+              ))}
+            </Reveal>
+
+            <p className="mt-3 text-center text-xs uppercase tracking-[0.14em] text-ivory/40">
+              Glissez pour faire pivoter — cliquez sur un repère pour voir la pièce
+            </p>
+          </div>
+
+          <Reveal className="relative z-10 lg:col-start-1 lg:col-span-6 lg:row-start-1">
             <Eyebrow tone="gold">Conception sur-mesure</Eyebrow>
             <h2 className="mt-4 font-serif text-3xl font-semibold text-ivory sm:text-4xl">
               Vos plans et modèles 3D, construits avec vous
@@ -45,7 +122,7 @@ export default function Plans3D() {
               </li>
               <li className="flex items-start gap-3">
                 <span className="mt-1 h-1.5 w-1.5 shrink-0 rounded-full bg-gold" />
-                Simulation de la lumière naturelle selon l&apos;heure et la saison
+                Modèle à explorer librement, pièce par pièce
               </li>
               <li className="flex items-start gap-3">
                 <span className="mt-1 h-1.5 w-1.5 shrink-0 rounded-full bg-gold" />
@@ -56,51 +133,6 @@ export default function Plans3D() {
               Discuter de mon projet
             </GoldButton>
           </Reveal>
-
-          <div className="relative">
-            <motion.div
-              style={{ scale, rotate, y }}
-              className="relative aspect-[16/10] overflow-hidden rounded-sm border border-ivory/10 shadow-2xl will-change-transform"
-            >
-              <motion.div style={{ opacity: dayOpacity }} className="absolute inset-0">
-                <Image
-                  src="/plans-3d/sejour-jour.jpg"
-                  alt="Modélisation 3D du séjour-cuisine, en lumière de jour"
-                  fill
-                  className="object-cover"
-                  sizes="(min-width: 1024px) 700px, 100vw"
-                  priority
-                />
-              </motion.div>
-              <motion.div style={{ opacity: duskOpacity }} className="absolute inset-0">
-                <Image
-                  src="/plans-3d/sejour-soir.jpg"
-                  alt="Même modélisation 3D, simulation de la lumière du soir"
-                  fill
-                  className="object-cover"
-                  sizes="(min-width: 1024px) 700px, 100vw"
-                />
-              </motion.div>
-            </motion.div>
-
-            <motion.span
-              style={{ opacity: dayLabel }}
-              className="absolute left-5 top-5 rounded-full border border-ivory/30 bg-navy-deep/70 px-3.5 py-1.5 text-[11px] font-semibold uppercase tracking-[0.14em] text-ivory backdrop-blur-sm"
-            >
-              Simulation — midi
-            </motion.span>
-            <motion.span
-              style={{ opacity: duskLabel }}
-              className="absolute left-5 top-5 rounded-full border border-gold/50 bg-navy-deep/70 px-3.5 py-1.5 text-[11px] font-semibold uppercase tracking-[0.14em] text-gold backdrop-blur-sm"
-            >
-              Simulation — coucher de soleil
-            </motion.span>
-
-            <p className="mt-4 text-xs uppercase tracking-[0.14em] text-ivory/50">
-              Exemple de projet modélisé avec RIO & CO. — faites défiler pour voir la lumière
-              évoluer
-            </p>
-          </div>
         </div>
       </Container>
     </section>
