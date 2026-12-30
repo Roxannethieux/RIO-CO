@@ -65,7 +65,12 @@ Réglages ajustables dans `src/lib/site-config.ts` (`bookingConfig`) : adresse d
 
 Tant que ces trois éléments ne sont pas configurés, la page Contact affiche automatiquement le formulaire de message simple — le site reste pleinement fonctionnel sans la prise de rendez-vous en ligne.
 
-## 6. Contenu à finaliser avant l'envoi au client
+## 6. Suivi des demandes et du trafic
+
+- **`/admin/demandes`** : journal de toutes les demandes reçues via le formulaire de contact (nom, coordonnées, message, pièces jointes, statut d'envoi de l'email). Chaque demande est enregistrée en base dès que `POSTGRES_URL` est configuré — **indépendamment du bon fonctionnement de l'envoi d'email** : si Resend tombe en panne ou est mal configuré, aucune demande n'est perdue, elle reste consultable ici.
+- **Trafic du site** : [Vercel Web Analytics](https://vercel.com/docs/analytics) est activé (composant `<Analytics />` déjà en place). Pour voir les statistiques de visites, aller sur le tableau de bord Vercel du projet → onglet **Analytics**, puis cliquer sur **Enable** si ce n'est pas déjà fait (gratuit jusqu'à un certain volume mensuel, sans bannière de consentement supplémentaire nécessaire car sans cookie).
+
+## 7. Contenu à finaliser avant l'envoi au client
 
 Les éléments suivants sont volontairement placés en placeholders clairement identifiables (`[...]`) dans `src/lib/site-config.ts` et sur les pages légales, à compléter avec les informations réelles de l'entreprise avant mise en ligne définitive :
 

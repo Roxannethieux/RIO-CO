@@ -32,14 +32,16 @@ export default async function AdminDashboard() {
       </header>
 
       <div className="container-xl py-12">
-        <div className="flex items-center justify-between">
+        <div className="flex flex-wrap items-center justify-between gap-4">
           <h1 className="font-serif text-3xl text-navy">Gestion des réalisations</h1>
-          <Link
-            href="/admin/rendez-vous"
-            className="text-sm font-semibold uppercase tracking-wide text-gold-dark hover:text-gold"
-          >
-            Rendez-vous →
-          </Link>
+          <nav className="flex gap-5 text-sm font-semibold uppercase tracking-wide">
+            <Link href="/admin/rendez-vous" className="text-gold-dark hover:text-gold">
+              Rendez-vous
+            </Link>
+            <Link href="/admin/demandes" className="text-gold-dark hover:text-gold">
+              Demandes
+            </Link>
+          </nav>
         </div>
         <p className="mt-2 max-w-2xl text-sm text-navy-mist">
           Ajoutez ici les photos de vos chantiers terminés. Chaque photo publiée apparaît

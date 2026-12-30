@@ -48,6 +48,23 @@ async function ensureSchema() {
   await db.query(
     `CREATE INDEX IF NOT EXISTS appointments_date_idx ON appointments (appointment_date);`
   );
+
+  await db.query(`
+    CREATE TABLE IF NOT EXISTS contact_requests (
+      id SERIAL PRIMARY KEY,
+      name TEXT NOT NULL,
+      email TEXT NOT NULL,
+      phone TEXT NOT NULL DEFAULT '',
+      project_type TEXT NOT NULL DEFAULT '',
+      message TEXT NOT NULL,
+      attachments_count INTEGER NOT NULL DEFAULT 0,
+      email_sent BOOLEAN NOT NULL DEFAULT false,
+      created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+    );
+  `);
+  await db.query(
+    `CREATE INDEX IF NOT EXISTS contact_requests_created_at_idx ON contact_requests (created_at DESC);`
+  );
 }
 
 /** Garantit que le schéma existe, une seule fois par instance de fonction serverless. */
