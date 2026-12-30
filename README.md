@@ -39,7 +39,7 @@ Le site est accessible sur [http://localhost:3000](http://localhost:3000).
 | `POSTGRES_URL` | Base de données (prise de rendez-vous) | Onglet **Storage** du projet Vercel → **Create Database** → **Postgres** (injecté automatiquement) |
 | `GOOGLE_MAPS_API_KEY` | Calcul des temps de trajet entre rendez-vous | [console.cloud.google.com](https://console.cloud.google.com) → activer *Distance Matrix API* + *Geocoding API* → créer une clé |
 
-**Note Resend** : sans domaine vérifié, Resend impose l'expéditeur `onboarding@resend.dev` (valeur par défaut déjà configurée). Pour envoyer depuis `contact@rio-co.fr`, vérifier le domaine dans Resend (DNS) puis mettre à jour `CONTACT_FROM_EMAIL`.
+**Note Resend** : sans domaine vérifié, Resend impose l'expéditeur `onboarding@resend.dev` (valeur par défaut déjà configurée). Pour envoyer depuis `contact@rio-and-co.fr`, vérifier le domaine dans Resend (DNS) puis mettre à jour `CONTACT_FROM_EMAIL`.
 
 Tant que `CLOUDINARY_*` n'est pas configuré, la galerie affiche un état « à venir » élégant et le back-office affiche un message d'avertissement clair. Tant que `RESEND_API_KEY` n'est pas configuré, le formulaire de contact affiche un message invitant à contacter par téléphone en attendant. Tant que `POSTGRES_URL` / `GOOGLE_MAPS_API_KEY` / l'adresse de départ ne sont pas tous les trois configurés, la page Contact affiche automatiquement un simple formulaire de message à la place de la prise de rendez-vous en ligne.
 
