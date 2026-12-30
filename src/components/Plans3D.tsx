@@ -15,7 +15,7 @@ const FRAME_COUNT = 24;
 const ROTATE_SPAN = 18; // 3/4 turn (18 of 24 frames)
 
 const frameSrc = (i: number) =>
-  `/plans-3d/rotate/frame-${String(i).padStart(2, "0")}.webp`;
+  `/plans-3d/rotate-v2/frame-${String(i).padStart(2, "0")}.webp`;
 
 const HOTSPOTS = [
   { id: "sejour", label: "Séjour-cuisine", surface: "36,16 m²", x: 45, y: 44 },
@@ -67,53 +67,53 @@ export default function Plans3D() {
 
   return (
     <section ref={sectionRef} className="relative overflow-hidden bg-navy py-20 sm:py-28">
-      <Container>
-        <div className="grid gap-12 lg:grid-cols-12 lg:items-center">
-          <div className="relative select-none lg:col-start-4 lg:col-span-9 lg:row-start-1">
-            <motion.div
-              className="relative aspect-[2000/965]"
-              style={{ opacity: modelOpacity, scale, y }}
-            >
-              {Array.from({ length: FRAME_COUNT }).map((_, i) => (
-                <RotateFrame
-                  key={i}
-                  index={i}
-                  frame={frame}
-                  src={frameSrc(i)}
-                  alt={i === 0 ? "Modélisation 3D du projet RIO & CO." : ""}
-                />
-              ))}
+      <div className="relative lg:min-h-[620px]">
+        <div className="mb-10 px-6 sm:px-10 lg:absolute lg:inset-y-0 lg:right-0 lg:mb-0 lg:flex lg:w-[68%] lg:max-w-[920px] lg:items-center lg:px-0">
+          <motion.div
+            className="relative w-full select-none aspect-[2000/965]"
+            style={{ opacity: modelOpacity, scale, y }}
+          >
+            {Array.from({ length: FRAME_COUNT }).map((_, i) => (
+              <RotateFrame
+                key={i}
+                index={i}
+                frame={frame}
+                src={frameSrc(i)}
+                alt={i === 0 ? "Modélisation 3D du projet RIO & CO." : ""}
+              />
+            ))}
 
-              {HOTSPOTS.map((h) => (
-                <button
-                  key={h.id}
-                  type="button"
-                  aria-label={`${h.label}, ${h.surface}`}
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    setActiveHotspot((cur) => (cur === h.id ? null : h.id));
-                  }}
-                  className="absolute -translate-x-1/2 -translate-y-1/2 transition-opacity duration-300"
-                  style={{
-                    left: `${h.x}%`,
-                    top: `${h.y}%`,
-                    opacity: revealed ? 1 : 0,
-                    pointerEvents: revealed ? "auto" : "none",
-                  }}
-                >
-                  <span className="block h-3 w-3 rounded-full border-2 border-gold bg-navy-deep/80 shadow-[0_0_0_4px_rgba(197,160,89,0.25)]" />
-                  {activeHotspot === h.id && (
-                    <span className="absolute left-1/2 top-full z-10 mt-2 -translate-x-1/2 whitespace-nowrap rounded-sm border border-gold/40 bg-navy-deep px-3 py-1.5 text-xs text-ivory shadow-xl">
-                      <span className="font-semibold">{h.label}</span>
-                      <span className="text-ivory/60"> — {h.surface}</span>
-                    </span>
-                  )}
-                </button>
-              ))}
-            </motion.div>
-          </div>
+            {HOTSPOTS.map((h) => (
+              <button
+                key={h.id}
+                type="button"
+                aria-label={`${h.label}, ${h.surface}`}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  setActiveHotspot((cur) => (cur === h.id ? null : h.id));
+                }}
+                className="absolute -translate-x-1/2 -translate-y-1/2 transition-opacity duration-300"
+                style={{
+                  left: `${h.x}%`,
+                  top: `${h.y}%`,
+                  opacity: revealed ? 1 : 0,
+                  pointerEvents: revealed ? "auto" : "none",
+                }}
+              >
+                <span className="block h-3 w-3 rounded-full border-2 border-gold bg-navy-deep/80 shadow-[0_0_0_4px_rgba(197,160,89,0.25)]" />
+                {activeHotspot === h.id && (
+                  <span className="absolute left-1/2 top-full z-10 mt-2 -translate-x-1/2 whitespace-nowrap rounded-sm border border-gold/40 bg-navy-deep px-3 py-1.5 text-xs text-ivory shadow-xl">
+                    <span className="font-semibold">{h.label}</span>
+                    <span className="text-ivory/60"> — {h.surface}</span>
+                  </span>
+                )}
+              </button>
+            ))}
+          </motion.div>
+        </div>
 
-          <Reveal className="relative z-10 lg:col-start-1 lg:col-span-5 lg:row-start-1">
+        <Container>
+          <Reveal className="relative z-10 lg:max-w-md">
             <Eyebrow tone="gold">Conception sur-mesure</Eyebrow>
             <h2 className="mt-4 font-serif text-3xl font-semibold text-ivory sm:text-4xl">
               Vos plans et modèles 3D, construits avec vous
@@ -142,8 +142,8 @@ export default function Plans3D() {
               Discuter de mon projet
             </GoldButton>
           </Reveal>
-        </div>
-      </Container>
+        </Container>
+      </div>
     </section>
   );
 }
