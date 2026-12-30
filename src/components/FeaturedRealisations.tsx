@@ -3,6 +3,7 @@ import { listRealisations, listRealisationVideos } from "@/lib/cloudinary";
 import { attachVideos, groupByProject } from "@/lib/realisations";
 import { Container, SectionHeading } from "./ui";
 import RealisationsGrid from "./RealisationsGrid";
+import Reveal from "./Reveal";
 
 export default async function FeaturedRealisations() {
   const [photos, videos] = await Promise.all([listRealisations(), listRealisationVideos()]);
@@ -12,7 +13,7 @@ export default async function FeaturedRealisations() {
   return (
     <section id="realisations" className="bg-ivory-dim py-24 sm:py-32">
       <Container>
-        <div className="flex flex-col items-start justify-between gap-6 sm:flex-row sm:items-end">
+        <Reveal className="flex flex-col items-start justify-between gap-6 sm:flex-row sm:items-end">
           <SectionHeading
             eyebrow="Portfolio"
             title="Mes dernières réalisations"
@@ -26,7 +27,7 @@ export default async function FeaturedRealisations() {
               Voir tout →
             </Link>
           )}
-        </div>
+        </Reveal>
 
         <div className="mt-14">
           <RealisationsGrid groups={groups} />
