@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Hero from "@/components/Hero";
 import SpecialtiesTeaser from "@/components/SpecialtiesTeaser";
+import Plans3D from "@/components/Plans3D";
 import ProjectSteps from "@/components/ProjectSteps";
 import FeaturedRealisations from "@/components/FeaturedRealisations";
 import CtaBand from "@/components/CtaBand";
@@ -21,6 +22,7 @@ export default function Home() {
     <>
       <Hero />
       <SpecialtiesTeaser />
+      <Plans3D />
       <ProjectSteps />
       <FeaturedRealisations />
       <CtaBand />
