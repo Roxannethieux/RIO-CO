@@ -1,6 +1,15 @@
 // Configuration centrale du site — à ajuster avec les informations réelles
 // de l'entreprise avant mise en ligne définitive chez le client.
 
+export const serviceArea = {
+  // Centre de la zone d'intervention et rayons associés, en km à vol d'oiseau.
+  center: { label: "Quintin", lat: 48.4037, lng: -2.9112 },
+  radiusKm: {
+    intervention: 50, // dépannage, petite intervention
+    renovation: 100, // rénovation, chantier complet
+  },
+} as const;
+
 export const bookingConfig = {
   // Adresse de départ / retour de la journée (atelier, domicile professionnel...).
   // Indispensable pour calculer le premier et le dernier trajet de la journée.
@@ -25,7 +34,8 @@ export const siteConfig = {
   email: "contact@rio-and-co.fr",
   address: {
     street: "25 Rue Louis Jouvet, 22000 Saint-Brieuc",
-    zone: "[ZONE D'INTERVENTION À COMPLÉTER — ex. Saint-Brieuc et son agglomération]",
+    zone:
+      "Quintin et ses environs, jusqu'à 50 km pour un dépannage ou une petite intervention, et 100 km pour une rénovation ou un chantier complet",
   },
   social: {
     instagram: "",

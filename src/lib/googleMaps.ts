@@ -79,6 +79,13 @@ export async function buildTravelMatrix(
 
 /** Vérifie qu'une adresse est reconnue par Google Maps (utilisé à la création d'un RDV). */
 export async function validateAddress(address: string): Promise<void> {
+  await geocode(address);
+}
+
+/** Géocode une adresse/ville et retourne ses coordonnées et son libellé normalisé. */
+export async function geocode(
+  address: string
+): Promise<{ lat: number; lng: number; formattedAddress: string }> {
   const apiKey = process.env.GOOGLE_MAPS_API_KEY;
   if (!apiKey) {
     throw new Error("GOOGLE_MAPS_API_KEY n'est pas configurée.");
@@ -87,10 +94,48 @@ export async function validateAddress(address: string): Promise<void> {
   const res = await fetch(url);
   const data = await res.json();
 
-  if (data.status === "OK" && data.results?.length) return;
+  if (data.status === "OK" && data.results?.length) {
+    const result = data.results[0];
+    return {
+      lat: result.geometry.location.lat,
+      lng: result.geometry.location.lng,
+      formattedAddress: result.formatted_address as string,
+    };
+  }
 
   if (ADDRESS_LEVEL_STATUSES.has(data.status)) {
     throw new AddressNotFoundError(address);
   }
   throw new GoogleMapsServiceError(data.status, data.error_message);
+}
+
+/** Distance à vol d'oiseau entre deux points (km), formule de Haversine. */
+export function haversineKm(
+  a: { lat: number; lng: number },
+  b: { lat: number; lng: number }
+): number {
+  const R = 6371;
+  const dLat = ((b.lat - a.lat) * Math.PI) / 180;
+  const dLng = ((b.lng - a.lng) * Math.PI) / 180;
+  const lat1 = (a.lat * Math.PI) / 180;
+  const lat2 = (b.lat * Math.PI) / 180;
+  const h =
+    Math.sin(dLat / 2) ** 2 + Math.sin(dLng / 2) ** 2 * Math.cos(lat1) * Math.cos(lat2);
+  return R * 2 * Math.asin(Math.sqrt(h));
+}
+
+/**
+ * Cap approximatif (en degrés, 0 = nord) du point b vu depuis a.
+ * Approximation équirectangulaire — suffisante pour un repère visuel à
+ * l'échelle d'une région, pas pour de la navigation.
+ */
+export function approximateBearing(
+  a: { lat: number; lng: number },
+  b: { lat: number; lng: number }
+): number {
+  const lat1 = (a.lat * Math.PI) / 180;
+  const dLat = b.lat - a.lat;
+  const dLng = (b.lng - a.lng) * Math.cos(lat1);
+  const deg = (Math.atan2(dLng, dLat) * 180) / Math.PI;
+  return (deg + 360) % 360;
 }

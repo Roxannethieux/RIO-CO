@@ -1,6 +1,7 @@
 import { siteConfig } from "@/lib/site-config";
 import { Container, Eyebrow } from "./ui";
 import Reveal from "./Reveal";
+import ZoneChecker from "./ZoneChecker";
 
 export default function ServiceArea() {
   return (
@@ -13,10 +14,12 @@ export default function ServiceArea() {
           </h2>
           <p className="mt-6 text-base leading-relaxed text-navy-mist sm:text-lg">
             J&apos;interviens chez les particuliers et professionnels de{" "}
-            {siteConfig.address.zone}. Une distance plus importante peut être étudiée selon la
-            nature du projet.
+            {siteConfig.address.zone}.
           </p>
-          <div className="mt-10 flex items-center gap-4 rounded-sm border border-navy/10 bg-ivory p-6">
+
+          <ZoneChecker />
+
+          <div className="mt-6 flex items-center gap-4 rounded-sm border border-navy/10 bg-ivory p-6">
             <div className="h-12 w-12 shrink-0 rounded-full border border-gold/40" />
             <div>
               <div className="font-semibold text-navy">Un projet à discuter ?</div>

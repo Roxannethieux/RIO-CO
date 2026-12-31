@@ -65,6 +65,13 @@ Réglages ajustables dans `src/lib/site-config.ts` (`bookingConfig`) : adresse d
 
 Tant que ces trois éléments ne sont pas configurés, la page Contact affiche automatiquement le formulaire de message simple — le site reste pleinement fonctionnel sans la prise de rendez-vous en ligne.
 
+### Vérificateur de zone d'intervention
+
+La page Contact affiche un outil « Vérifier si j'interviens chez vous » : le visiteur saisit sa ville et le type de projet, et obtient immédiatement une réponse (oui/non) avec la distance par rapport à Quintin, accompagnée d'un schéma visuel des deux rayons d'intervention.
+
+- Repose uniquement sur `GOOGLE_MAPS_API_KEY` (déjà utilisée pour la prise de rendez-vous) — aucune configuration supplémentaire.
+- Rayons et centre ajustables dans `src/lib/site-config.ts` (`serviceArea`) : `intervention` (dépannage/petite intervention, 50 km par défaut) et `renovation` (rénovation/chantier complet, 100 km par défaut).
+
 ## 6. Suivi des demandes et du trafic
 
 - **`/admin/demandes`** : journal de toutes les demandes reçues via le formulaire de contact (nom, coordonnées, message, pièces jointes, statut d'envoi de l'email). Chaque demande est enregistrée en base dès que `POSTGRES_URL` est configuré — **indépendamment du bon fonctionnement de l'envoi d'email** : si Resend tombe en panne ou est mal configuré, aucune demande n'est perdue, elle reste consultable ici.
